@@ -1,0 +1,7 @@
+// Entry point that starts the Express HTTP server.
+import app from './app.js'
+import { env } from './config/env.js'
+
+app.listen(env.PORT, () => {
+  console.log(`Server listening on http://localhost:${env.PORT}`)
+})
