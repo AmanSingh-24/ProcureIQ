@@ -1,4 +1,5 @@
 // Centralized Express error-handling and 404 middleware.
+import multer from 'multer'
 import { ApiError } from '../utils/ApiError.js'
 
 export function notFoundHandler(_req, _res, next) {
@@ -14,6 +15,18 @@ export function errorHandler(err, _req, res, _next) {
     statusCode = err.statusCode
     message = err.message
     fields = err.fields
+  } else if (err instanceof multer.MulterError) {
+    statusCode = 400
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = 'File size must not exceed 5 MB'
+      fields = { file: message }
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      message = 'Unexpected file field. Use "file" to upload a quotation'
+      fields = { file: message }
+    } else {
+      message = err.message || 'File upload failed'
+      fields = { file: message }
+    }
   } else if (err?.code === 11000) {
     statusCode = 409
     const duplicateKey = Object.keys(err.keyPattern || err.keyValue || {})[0]

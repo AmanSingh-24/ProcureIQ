@@ -1,5 +1,55 @@
-// Mongoose model representing a dealer quote deal submission.
+// Mongoose model representing a dealer quote deal submission and uploaded file.
 import mongoose from 'mongoose'
+
+export const DEAL_STATUSES = ['SUBMITTED', 'CONFIRMED', 'NOT_SELECTED']
+export const EXTRACTION_STATUSES = ['NONE', 'NEEDS_REVIEW', 'VERIFIED']
+
+const dealFileSchema = new mongoose.Schema(
+  {
+    gridFsId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+    },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    mimeType: {
+      type: String,
+      required: true,
+    },
+    size: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+    sha256: {
+      type: String,
+      required: true,
+    },
+  },
+  { _id: false },
+)
+
+const dealExtractionSchema = new mongoose.Schema(
+  {
+    status: {
+      type: String,
+      enum: EXTRACTION_STATUSES,
+      default: 'NONE',
+    },
+    data: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+    flags: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: [],
+    },
+  },
+  { _id: false },
+)
 
 const dealSchema = new mongoose.Schema(
   {
@@ -17,8 +67,16 @@ const dealSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['SUBMITTED', 'CONFIRMED', 'NOT_SELECTED'],
+      enum: DEAL_STATUSES,
       default: 'SUBMITTED',
+    },
+    file: {
+      type: dealFileSchema,
+      required: true,
+    },
+    extraction: {
+      type: dealExtractionSchema,
+      default: () => ({ status: 'NONE', data: null, flags: [] }),
     },
   },
   {
