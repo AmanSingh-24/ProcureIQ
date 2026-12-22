@@ -116,7 +116,7 @@ export default function MyDeals() {
 
       {!loading && !error && deals.length > 0 && (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[600px] text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-6 py-3 font-medium">Listing</th>

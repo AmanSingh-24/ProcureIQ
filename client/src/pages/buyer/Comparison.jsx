@@ -118,10 +118,13 @@ export default function Comparison() {
         .filter(Boolean)
 
       const allDeals = dealsData.deals || []
+      const latestCompDealIds = latestCompData.comparison?.dealIds || []
       const filtered =
         requestedIds.length > 0
           ? requestedIds.map((dealId) => allDeals.find((d) => d.id === dealId)).filter(Boolean)
-          : allDeals.filter((d) => d.extraction?.status && d.extraction.status !== 'NONE')
+          : latestCompDealIds.length > 0
+            ? latestCompDealIds.map((dealId) => allDeals.find((d) => d.id === dealId)).filter(Boolean)
+            : allDeals.filter((d) => d.extraction?.status && d.extraction.status !== 'NONE').slice(0, 3)
 
       setDeals(filtered)
       const nextDrafts = {}

@@ -36,16 +36,28 @@ export const dealsApi = {
   },
 
   async downloadFile(dealId, filename = 'quotation') {
-    const res = await http.get(`/deals/${dealId}/file`, {
-      responseType: 'blob',
-    })
-    const url = window.URL.createObjectURL(res.data)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = filename
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    window.URL.revokeObjectURL(url)
+    try {
+      const res = await http.get(`/deals/${dealId}/file`, {
+        responseType: 'blob',
+      })
+      const url = window.URL.createObjectURL(res.data)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(url)
+    } catch (err) {
+      if (err?.response?.data instanceof Blob) {
+        try {
+          const text = await err.response.data.text()
+          err.response.data = JSON.parse(text)
+        } catch {
+          // Leave original blob error if response is not JSON
+        }
+      }
+      throw err
+    }
   },
 }
