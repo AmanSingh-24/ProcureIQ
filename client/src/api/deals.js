@@ -27,6 +27,14 @@ export const dealsApi = {
     return res.data.data
   },
 
+  async updateExtraction(dealId, { data, acceptWarnings = false }) {
+    const res = await http.put(`/deals/${dealId}/extraction`, {
+      data,
+      acceptWarnings,
+    })
+    return res.data.data
+  },
+
   async downloadFile(dealId, filename = 'quotation') {
     const res = await http.get(`/deals/${dealId}/file`, {
       responseType: 'blob',

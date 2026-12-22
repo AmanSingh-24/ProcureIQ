@@ -1,5 +1,7 @@
 // Request handlers for uploading, replacing, listing, and downloading dealer quote deals.
 import mongoose from 'mongoose'
+import { readDocument } from '../../engine/readDocument.js'
+import { verify } from '../../engine/verify.js'
 import { validateQuoteFile } from '../../middleware/upload.js'
 import { Deal } from '../../models/Deal.js'
 import { Listing } from '../../models/Listing.js'
@@ -7,10 +9,11 @@ import { ApiError } from '../../utils/ApiError.js'
 import {
   deleteFromGridFS,
   openGridFSDownloadStream,
+  readBufferFromGridFS,
   uploadBufferToGridFS,
 } from '../../utils/gridfs.js'
 
-function serializeDeal(deal) {
+export function serializeDeal(deal) {
   const listingObj =
     deal.listingId && typeof deal.listingId === 'object' && deal.listingId.title
       ? {
@@ -51,6 +54,7 @@ function serializeDeal(deal) {
       status: deal.extraction?.status || 'NONE',
       data: deal.extraction?.data ?? null,
       flags: deal.extraction?.flags ?? [],
+      demoMode: Boolean(deal.extraction?.demoMode),
     },
     createdAt: deal.createdAt,
     updatedAt: deal.updatedAt,
@@ -263,4 +267,72 @@ export async function downloadDealFile(req, res) {
   })
 
   downloadStream.pipe(res)
+}
+
+export async function updateDealExtraction(req, res) {
+  const { id } = req.params
+  if (!mongoose.isValidObjectId(id)) {
+    throw new ApiError(400, 'Invalid deal ID')
+  }
+
+  const deal = await Deal.findById(id).populate('dealerId', 'name businessName email')
+  if (!deal) {
+    throw new ApiError(404, 'Deal not found')
+  }
+
+  const listing = await Listing.findById(deal.listingId).lean()
+  if (!listing) {
+    throw new ApiError(404, 'Listing not found')
+  }
+  if (listing.buyerId.toString() !== req.user.id) {
+    throw new ApiError(403, 'You do not have permission to review this deal')
+  }
+
+  const buffer = await readBufferFromGridFS(deal.file.gridFsId)
+  const documentText = await readDocument(buffer, deal.file.mimeType)
+
+  const verified = verify({
+    data: req.body.data,
+    listing,
+    documentText,
+  })
+
+  if (verified.blockingCount > 0) {
+    deal.extraction = {
+      status: 'NEEDS_REVIEW',
+      data: verified.data,
+      flags: verified.flags,
+      demoMode: Boolean(deal.extraction?.demoMode),
+    }
+    await deal.save()
+
+    const fields = {}
+    for (const flag of verified.flags) {
+      if (flag.severity === 'blocking' && !fields[flag.field]) {
+        fields[flag.field] = flag.message
+      }
+    }
+    throw new ApiError(
+      400,
+      'Fix all blocking issues before verifying this quotation',
+      fields,
+    )
+  }
+
+  const canVerify = verified.warningCount === 0 || Boolean(req.body.acceptWarnings)
+  const nextStatus = canVerify ? 'VERIFIED' : 'NEEDS_REVIEW'
+
+  deal.extraction = {
+    status: nextStatus,
+    data: verified.data,
+    flags: verified.flags,
+    demoMode: Boolean(deal.extraction?.demoMode),
+  }
+  await deal.save()
+
+  res.status(200).json({
+    data: {
+      deal: serializeDeal(deal),
+    },
+  })
 }

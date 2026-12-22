@@ -1,0 +1,45 @@
+{
+  "items": [
+    {
+      "listingItemId": "item-paint",
+      "description": "Interior Paint",
+      "quantity": 1,
+      "unit": "lot",
+      "unitPrice": 14000,
+      "amount": 15500,
+      "specMatch": "match",
+      "specNote": "",
+      "sourceLine": "Interior Paint | Matte washable emulsion | 1 | lot | 14000 | 15500"
+    },
+    {
+      "listingItemId": "item-tiles",
+      "description": "Vitrified Tiles",
+      "quantity": 1,
+      "unit": "lot",
+      "unitPrice": 25000,
+      "amount": 25000,
+      "specMatch": "match",
+      "specNote": "",
+      "sourceLine": "Vitrified Tiles | 600x600mm ivory matte | 1 | lot | 25000 | 25000"
+    },
+    {
+      "listingItemId": null,
+      "description": "Site cleanup kit",
+      "quantity": 1,
+      "unit": "lot",
+      "unitPrice": 1200,
+      "amount": 1200,
+      "specMatch": "mismatch",
+      "specNote": "No matching listing item",
+      "sourceLine": "Site cleanup kit | Disposable sheets and brooms | 1 | lot | 1200 | 1200"
+    }
+  ],
+  "taxIncluded": true,
+  "taxRatePercent": null,
+  "extraCharges": [],
+  "deliveryDays": 35,
+  "deliverySource": "Delivery timeline | 35 days from order confirmation",
+  "warrantyMonths": null,
+  "warrantySource": "",
+  "statedTotal": 41700
+}

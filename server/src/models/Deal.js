@@ -47,6 +47,10 @@ const dealExtractionSchema = new mongoose.Schema(
       type: [mongoose.Schema.Types.Mixed],
       default: [],
     },
+    demoMode: {
+      type: Boolean,
+      default: false,
+    },
   },
   { _id: false },
 )

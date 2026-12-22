@@ -1,6 +1,7 @@
-// Buyer page displaying listing details and dealer quotes received with selection checkboxes.
+// Buyer page displaying listing details, deals received, and Analyze extraction trigger.
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
+import { comparisonsApi } from '../../api/comparisons.js'
 import { dealsApi } from '../../api/deals.js'
 import { extractApiError } from '../../api/http.js'
 import { listingsApi } from '../../api/listings.js'
@@ -23,13 +24,14 @@ function formatBytes(bytes) {
 
 export default function DealsReceived() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const [listing, setListing] = useState(null)
   const [deals, setDeals] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [actionError, setActionError] = useState('')
-  const [analyzeNote, setAnalyzeNote] = useState('')
   const [downloadingId, setDownloadingId] = useState('')
+  const [analyzing, setAnalyzing] = useState(false)
   const [selectedIds, setSelectedIds] = useState([])
 
   const loadData = useCallback(async () => {
@@ -54,7 +56,7 @@ export default function DealsReceived() {
   }, [loadData])
 
   function toggleSelect(dealId) {
-    setAnalyzeNote('')
+    setActionError('')
     setSelectedIds((prev) => {
       if (prev.includes(dealId)) {
         return prev.filter((item) => item !== dealId)
@@ -78,10 +80,19 @@ export default function DealsReceived() {
     }
   }
 
-  function handleAnalyze() {
-    setAnalyzeNote(
-      `Selected ${selectedIds.length} deals. Extraction and comparison will be enabled in Phases 5 and 6.`,
-    )
+  async function handleAnalyze() {
+    setActionError('')
+    setAnalyzing(true)
+    try {
+      await comparisonsApi.extract(id, selectedIds)
+      navigate(`/buyer/listings/${id}/compare?deals=${selectedIds.join(',')}`)
+    } catch (err) {
+      setActionError(
+        extractApiError(err, 'Could not extract selected quotations. Please try again.').message,
+      )
+    } finally {
+      setAnalyzing(false)
+    }
   }
 
   if (loading) {
@@ -113,7 +124,7 @@ export default function DealsReceived() {
     (sum, item) => sum + Number(item.budget || 0),
     0,
   )
-  const canAnalyze = selectedIds.length >= 2 && selectedIds.length <= 3
+  const canAnalyze = selectedIds.length >= 2 && selectedIds.length <= 3 && !analyzing
 
   return (
     <div className="space-y-6">
@@ -159,7 +170,7 @@ export default function DealsReceived() {
           <div>
             <h2 className="text-base font-semibold text-slate-900">Deals received</h2>
             <p className="text-xs text-slate-500">
-              Select 2 to 3 quotations to analyze and compare.
+              Select 2 to 3 quotations to extract and review.
             </p>
           </div>
           <button
@@ -168,7 +179,9 @@ export default function DealsReceived() {
             onClick={handleAnalyze}
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Analyze{selectedIds.length > 0 ? ` (${selectedIds.length})` : ''}
+            {analyzing
+              ? 'Extracting...'
+              : `Analyze${selectedIds.length > 0 ? ` (${selectedIds.length})` : ''}`}
           </button>
         </div>
 
@@ -178,12 +191,6 @@ export default function DealsReceived() {
             className="mx-6 mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
           >
             {actionError}
-          </div>
-        )}
-
-        {analyzeNote && (
-          <div className="mx-6 mt-4 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
-            {analyzeNote}
           </div>
         )}
 
@@ -203,13 +210,14 @@ export default function DealsReceived() {
                 <th className="px-6 py-3 font-medium">File</th>
                 <th className="px-6 py-3 font-medium">Date</th>
                 <th className="px-6 py-3 font-medium">Status</th>
+                <th className="px-6 py-3 font-medium">Extraction</th>
                 <th className="px-6 py-3 text-right font-medium">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {deals.map((deal) => {
                 const checked = selectedIds.includes(deal.id)
-                const disableCheckbox = !checked && selectedIds.length >= 3
+                const disableCheckbox = (!checked && selectedIds.length >= 3) || analyzing
                 return (
                   <tr key={deal.id} className={checked ? 'bg-indigo-50/40' : undefined}>
                     <td className="px-6 py-4">
@@ -239,6 +247,12 @@ export default function DealsReceived() {
                     </td>
                     <td className="px-6 py-4">
                       <StatusBadge status={deal.status} />
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge status={deal.extraction?.status || 'NONE'} />
+                        {deal.extraction?.demoMode && <StatusBadge status="DEMO" />}
+                      </div>
                     </td>
                     <td className="px-6 py-4 text-right">
                       <button

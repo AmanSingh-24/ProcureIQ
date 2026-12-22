@@ -1,0 +1,45 @@
+{
+  "items": [
+    {
+      "listingItemId": "item-paint",
+      "description": "Interior Paint",
+      "quantity": 1,
+      "unit": "lot",
+      "unitPrice": 16000,
+      "amount": 16000,
+      "specMatch": "match",
+      "specNote": "",
+      "sourceLine": "Interior Paint | Matte washable emulsion | 1 | lot | 16000 | 16000"
+    },
+    {
+      "listingItemId": "item-tiles",
+      "description": "Vitrified Tiles",
+      "quantity": 1,
+      "unit": "lot",
+      "unitPrice": 27000,
+      "amount": 27000,
+      "specMatch": "match",
+      "specNote": "",
+      "sourceLine": "Vitrified Tiles | 600x600mm ivory matte | 1 | lot | 27000 | 27000"
+    },
+    {
+      "listingItemId": "item-wardrobe",
+      "description": "Bedroom Wardrobe",
+      "quantity": 1,
+      "unit": "lot",
+      "unitPrice": 38000,
+      "amount": 38000,
+      "specMatch": "match",
+      "specNote": "",
+      "sourceLine": "Bedroom Wardrobe | 3-door laminated MDF | 1 | lot | 38000 | 38000"
+    }
+  ],
+  "taxIncluded": true,
+  "taxRatePercent": 18,
+  "extraCharges": [],
+  "deliveryDays": 28,
+  "deliverySource": "Delivery timeline: 28 days from order confirmation.",
+  "warrantyMonths": 12,
+  "warrantySource": "Warranty: 12 months comprehensive warranty on all items.",
+  "statedTotal": 81000
+}

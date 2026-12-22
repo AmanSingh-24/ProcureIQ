@@ -6,6 +6,10 @@ const STYLES = {
   SUBMITTED: 'bg-amber-50 text-amber-700 border-amber-200',
   CONFIRMED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   NOT_SELECTED: 'bg-slate-100 text-slate-600 border-slate-200',
+  NONE: 'bg-slate-100 text-slate-600 border-slate-200',
+  NEEDS_REVIEW: 'bg-amber-50 text-amber-800 border-amber-200',
+  VERIFIED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  DEMO: 'bg-purple-50 text-purple-700 border-purple-200',
 }
 
 const LABELS = {
@@ -15,6 +19,10 @@ const LABELS = {
   SUBMITTED: 'Submitted',
   CONFIRMED: 'Confirmed',
   NOT_SELECTED: 'Not selected',
+  NONE: 'Not extracted',
+  NEEDS_REVIEW: 'Needs review',
+  VERIFIED: 'Verified',
+  DEMO: 'Demo data',
 }
 
 export default function StatusBadge({ status }) {

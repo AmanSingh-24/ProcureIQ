@@ -1,4 +1,4 @@
-// Express routes for dealer quote upload, replacement, listing, and download endpoints.
+// Express routes for dealer quote upload, replacement, listing, download, and extraction review.
 import { Router } from 'express'
 import { auth } from '../../middleware/auth.js'
 import { requireRole } from '../../middleware/requireRole.js'
@@ -11,8 +11,9 @@ import {
   getDealsByListing,
   getMyDeals,
   replaceDealFile,
+  updateDealExtraction,
 } from './deals.controller.js'
-import { createDealSchema } from './deals.validation.js'
+import { createDealSchema, updateExtractionSchema } from './deals.validation.js'
 
 const router = Router()
 
@@ -34,6 +35,13 @@ router.put(
   requireRole('DEALER'),
   uploadSingleQuote,
   asyncHandler(replaceDealFile),
+)
+
+router.put(
+  '/:id/extraction',
+  requireRole('BUYER'),
+  validate(updateExtractionSchema),
+  asyncHandler(updateDealExtraction),
 )
 
 router.get('/:id/file', requireRole('BUYER', 'DEALER'), asyncHandler(downloadDealFile))

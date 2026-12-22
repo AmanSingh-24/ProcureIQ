@@ -56,3 +56,13 @@ export async function gridFSFileExists(gridFsId) {
   const files = await bucket.find({ _id: objectId }).limit(1).toArray()
   return files.length > 0
 }
+
+export function readBufferFromGridFS(gridFsId) {
+  return new Promise((resolve, reject) => {
+    const chunks = []
+    const stream = openGridFSDownloadStream(gridFsId)
+    stream.on('data', (chunk) => chunks.push(chunk))
+    stream.on('error', reject)
+    stream.on('end', () => resolve(Buffer.concat(chunks)))
+  })
+}
