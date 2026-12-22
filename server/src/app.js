@@ -1,14 +1,26 @@
 // Configures and exports the Express application instance.
 import cors from 'cors'
 import express from 'express'
+import { env } from './config/env.js'
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
+import authRoutes from './modules/auth/auth.routes.js'
 
 const app = express()
 
-app.use(cors())
+app.use(
+  cors({
+    origin: env.CLIENT_URL,
+  }),
+)
 app.use(express.json())
 
 app.get('/api/health', (_req, res) => {
-  res.status(200).json({ status: 'ok' })
+  res.status(200).json({ data: { status: 'ok' } })
 })
+
+app.use('/api/auth', authRoutes)
+
+app.use(notFoundHandler)
+app.use(errorHandler)
 
 export default app
