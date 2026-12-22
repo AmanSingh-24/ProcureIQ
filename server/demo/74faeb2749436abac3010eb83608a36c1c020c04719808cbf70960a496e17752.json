@@ -1,7 +1,7 @@
 {
   "items": [
     {
-      "listingItemId": "item-paint",
+      "listingItemName": "Interior Paint",
       "description": "Interior Paint",
       "quantity": 1,
       "unit": "lot",
@@ -12,7 +12,7 @@
       "sourceLine": "Interior Paint | Matte washable emulsion | 1 | lot | 16000 | 16000"
     },
     {
-      "listingItemId": "item-tiles",
+      "listingItemName": "Vitrified Tiles",
       "description": "Vitrified Tiles",
       "quantity": 1,
       "unit": "lot",
@@ -23,7 +23,7 @@
       "sourceLine": "Vitrified Tiles | 600x600mm ivory matte | 1 | lot | 27000 | 27000"
     },
     {
-      "listingItemId": "item-wardrobe",
+      "listingItemName": "Bedroom Wardrobe",
       "description": "Bedroom Wardrobe",
       "quantity": 1,
       "unit": "lot",

@@ -59,6 +59,31 @@ function stripBudgetsFromItems(listingItems) {
   }))
 }
 
+function mapDemoItemsByName(rawData, listingItems) {
+  const nameToId = new Map()
+  for (const item of Array.isArray(listingItems) ? listingItems : []) {
+    const key = String(item.name || '').trim().toLowerCase()
+    if (key) {
+      nameToId.set(key, String(item._id ?? item.id))
+    }
+  }
+
+  const mappedItems = (Array.isArray(rawData?.items) ? rawData.items : []).map((item) => {
+    const copy = { ...item }
+    if ('listingItemName' in copy) {
+      const lookupName = String(copy.listingItemName || '').trim().toLowerCase()
+      copy.listingItemId = lookupName ? nameToId.get(lookupName) ?? null : null
+      delete copy.listingItemName
+    }
+    return copy
+  })
+
+  return {
+    ...rawData,
+    items: mappedItems,
+  }
+}
+
 function parseJsonAnswer(rawContent) {
   if (typeof rawContent !== 'string' || !rawContent.trim()) {
     throw new Error('INVALID_JSON')
@@ -164,7 +189,8 @@ export async function extract({ listingItems, documentText, sha256, timeoutMs = 
     const demoPath = path.join(DEMO_DIR, `${sha256}.json`)
     try {
       const raw = await readFile(demoPath, 'utf8')
-      const data = parseJsonAnswer(raw)
+      const parsed = parseJsonAnswer(raw)
+      const data = mapDemoItemsByName(parsed, listingItems)
       return { data, demoMode: true }
     } catch {
       throw new ApiError(404, 'Demo data not found for this quotation file')

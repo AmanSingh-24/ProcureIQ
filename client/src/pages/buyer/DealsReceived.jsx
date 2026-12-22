@@ -173,16 +173,26 @@ export default function DealsReceived() {
               Select 2 to 3 quotations to extract and review.
             </p>
           </div>
-          <button
-            type="button"
-            disabled={!canAnalyze}
-            onClick={handleAnalyze}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {analyzing
-              ? 'Extracting...'
-              : `Analyze${selectedIds.length > 0 ? ` (${selectedIds.length})` : ''}`}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {deals.some((d) => d.extraction?.status && d.extraction.status !== 'NONE') && (
+              <Link
+                to={`/buyer/listings/${id}/compare`}
+                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                View comparison
+              </Link>
+            )}
+            <button
+              type="button"
+              disabled={!canAnalyze}
+              onClick={handleAnalyze}
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {analyzing
+                ? 'Extracting...'
+                : `Analyze${selectedIds.length > 0 ? ` (${selectedIds.length})` : ''}`}
+            </button>
+          </div>
         </div>
 
         {actionError && (

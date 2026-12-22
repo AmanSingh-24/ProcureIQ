@@ -1,4 +1,4 @@
-// API client methods for quote extraction endpoints (comparison scoring in Phase 6).
+// API client methods for quote extraction, comparison scoring, and retrieval.
 import { http } from './http.js'
 
 export const comparisonsApi = {
@@ -8,6 +8,19 @@ export const comparisonsApi = {
       dealIds,
       force,
     })
+    return res.data.data
+  },
+
+  async create(listingId, dealIds) {
+    const res = await http.post('/comparisons', {
+      listingId,
+      dealIds,
+    })
+    return res.data.data
+  },
+
+  async getLatest(listingId) {
+    const res = await http.get(`/comparisons/listing/${listingId}`)
     return res.data.data
   },
 }

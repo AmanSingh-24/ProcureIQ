@@ -1,4 +1,4 @@
-// Express routes for quote extraction endpoints (comparison scoring in Phase 6).
+// Express routes for quote extraction, comparison scoring, and retrieval endpoints.
 import mongoose from 'mongoose'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -6,9 +6,13 @@ import { auth } from '../../middleware/auth.js'
 import { requireRole } from '../../middleware/requireRole.js'
 import { validate } from '../../middleware/validate.js'
 import { asyncHandler } from '../../utils/asyncHandler.js'
-import { extractDeals } from './comparisons.controller.js'
+import {
+  createComparison,
+  extractDeals,
+  getLatestComparison,
+} from './comparisons.controller.js'
 
-const extractSchema = z.object({
+const dealSelectionSchema = z.object({
   listingId: z
     .string({ error: 'Listing ID is required' })
     .trim()
@@ -39,8 +43,21 @@ router.use(auth)
 router.post(
   '/extract',
   requireRole('BUYER'),
-  validate(extractSchema),
+  validate(dealSelectionSchema),
   asyncHandler(extractDeals),
+)
+
+router.post(
+  '/',
+  requireRole('BUYER'),
+  validate(dealSelectionSchema),
+  asyncHandler(createComparison),
+)
+
+router.get(
+  '/listing/:listingId',
+  requireRole('BUYER'),
+  asyncHandler(getLatestComparison),
 )
 
 export default router

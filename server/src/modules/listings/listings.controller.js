@@ -185,3 +185,61 @@ export async function getListingById(req, res) {
     },
   })
 }
+
+export async function confirmListingDeal(req, res) {
+  const { id } = req.params
+  const { dealId } = req.body
+
+  if (!mongoose.isValidObjectId(id)) {
+    throw new ApiError(400, 'Invalid listing ID')
+  }
+
+  // Ensure the target deal belongs to this listing before closing it.
+  const deal = await Deal.findOne({ _id: dealId, listingId: id }).select('_id listingId').lean()
+  if (!deal) {
+    // Give clear status if the listing itself does not exist or belongs to another buyer.
+    const existingListing = await Listing.findById(id).select('_id buyerId').lean()
+    if (!existingListing) {
+      throw new ApiError(404, 'Listing not found')
+    }
+    if (existingListing.buyerId.toString() !== req.user.id) {
+      throw new ApiError(403, 'You do not have permission to confirm a deal for this listing')
+    }
+    throw new ApiError(404, 'Selected deal does not belong to this listing')
+  }
+
+  // Atomically transition listing from OPEN to CLOSED only when owned by this buyer.
+  const updatedListing = await Listing.findOneAndUpdate(
+    { _id: id, buyerId: req.user.id, status: 'OPEN' },
+    { $set: { status: 'CLOSED', confirmedDealId: deal._id } },
+    { new: true },
+  ).lean()
+
+  if (!updatedListing) {
+    const existingListing = await Listing.findById(id).select('_id buyerId status').lean()
+    if (!existingListing) {
+      throw new ApiError(404, 'Listing not found')
+    }
+    if (existingListing.buyerId.toString() !== req.user.id) {
+      throw new ApiError(403, 'You do not have permission to confirm a deal for this listing')
+    }
+    throw new ApiError(409, 'This listing has already been confirmed and closed')
+  }
+
+  await Promise.all([
+    Deal.updateOne({ _id: deal._id }, { $set: { status: 'CONFIRMED' } }),
+    Deal.updateMany(
+      { listingId: updatedListing._id, _id: { $ne: deal._id } },
+      { $set: { status: 'NOT_SELECTED' } },
+    ),
+  ])
+
+  const dealCount = await Deal.countDocuments({ listingId: updatedListing._id })
+
+  res.status(200).json({
+    data: {
+      listing: serializeListingForBuyer(updatedListing, dealCount),
+      confirmedDealId: deal._id.toString(),
+    },
+  })
+}

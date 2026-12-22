@@ -295,4 +295,52 @@ describe('score engine', () => {
     expect(output.results[0].breakdown.specification).toBe(5)
     expect(output.results[0].total).toBe(90.0)
   })
+
+  it('includes unmapped quoted lines (listingItemId null) in adjusted total and tax without affecting coverage or specification', () => {
+    const listing = {
+      maxDays: 30,
+      requiredWarrantyMonths: 12,
+      items: [
+        { _id: 'paint', name: 'Paint', quantity: 1, budget: 18000 },
+        { _id: 'tiles', name: 'Tiles', quantity: 1, budget: 28000 },
+      ],
+    }
+
+    const output = score({
+      listing,
+      deals: [
+        {
+          dealId: 'with-unmapped',
+          data: {
+            items: [
+              { listingItemId: 'paint', description: 'Paint', quantity: 1, unitPrice: 10000, specMatch: 'match' },
+              { listingItemId: null, description: 'Site cleanup kit', quantity: 2, unitPrice: 500, specMatch: 'match' },
+            ],
+            taxIncluded: false,
+            taxRatePercent: 18,
+            extraCharges: [],
+            deliveryDays: 30,
+            warrantyMonths: 12,
+          },
+        },
+      ],
+    })
+
+    const deal = output.results[0]
+    // Mapped paint (10000) + unmapped cleanup kit (2 * 500 = 1000) = 11000
+    expect(deal.totals.unmappedSubtotal).toBe(1000)
+    expect(deal.totals.lineSubtotal).toBe(11000)
+    // 18% tax applies to both mapped and unmapped lines: 11000 * 0.18 = 1980
+    expect(deal.totals.taxAmount).toBe(1980)
+    expect(deal.totals.quotedSubtotal).toBe(12980)
+    // Plus missing tiles budget (28000)
+    expect(deal.totals.adjustedTotal).toBe(40980)
+    // Unmapped line does NOT affect coverage or specification (1 of 2 listing items)
+    expect(deal.counts.quotedItems).toBe(1)
+    expect(deal.counts.matchingItems).toBe(1)
+    expect(deal.counts.unmappedCount).toBe(1)
+    expect(deal.breakdown.coverage).toBe(12.5)
+    expect(deal.breakdown.specification).toBe(7.5)
+    expect(deal.total).toBe(80.0)
+  })
 })

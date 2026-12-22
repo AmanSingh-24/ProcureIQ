@@ -15,14 +15,32 @@ export function calculateDealTotals(listing, data) {
   )
 
   const quotedByListingId = new Map()
+  const unmappedItems = []
+  let unmappedSubtotal = 0
+
   for (const quotedItem of Array.isArray(data?.items) ? data.items : []) {
-    if (quotedItem?.listingItemId == null) continue
+    if (quotedItem?.listingItemId === null || quotedItem?.listingItemId === undefined || quotedItem?.listingItemId === '') {
+      const qty = isPresentNumber(quotedItem?.quantity) ? quotedItem.quantity : 1
+      const unitPrice = Number(quotedItem?.unitPrice) || 0
+      const lineCost = unitPrice * qty
+      unmappedSubtotal += lineCost
+      unmappedItems.push({
+        description: quotedItem?.description ?? '',
+        quantity: qty,
+        unit: quotedItem?.unit ?? null,
+        unitPrice,
+        lineCost,
+        sourceLine: quotedItem?.sourceLine ?? '',
+      })
+      continue
+    }
+
     const key = String(quotedItem.listingItemId)
     if (!listingItemMap.has(key)) continue
     quotedByListingId.set(key, quotedItem)
   }
 
-  let lineSubtotal = 0
+  let mappedLineSubtotal = 0
   let matchingItems = 0
   const missingItems = []
 
@@ -38,12 +56,15 @@ export function calculateDealTotals(listing, data) {
     }
 
     const lineCost = Number(quotedItem.unitPrice) * Number(listingItem.quantity)
-    lineSubtotal += lineCost
+    mappedLineSubtotal += lineCost
 
     if (quotedItem.specMatch === 'match') {
       matchingItems += 1
     }
   }
+
+  // Unmapped quoted lines are included in lineSubtotal and taxed like other quoted lines.
+  const lineSubtotal = mappedLineSubtotal + unmappedSubtotal
 
   const taxIncluded = data?.taxIncluded !== false
   const taxRatePercent = isPresentNumber(data?.taxRatePercent) ? data.taxRatePercent : 0
@@ -61,6 +82,7 @@ export function calculateDealTotals(listing, data) {
   return {
     totals: {
       lineSubtotal,
+      unmappedSubtotal,
       taxAmount,
       quotedSubtotal,
       extraChargesTotal,
@@ -71,8 +93,10 @@ export function calculateDealTotals(listing, data) {
       totalItems: listingItems.length,
       quotedItems: quotedByListingId.size,
       matchingItems,
+      unmappedCount: unmappedItems.length,
     },
     missingItems,
+    unmappedItems,
   }
 }
 
@@ -133,6 +157,7 @@ export function score({ listing, deals }) {
       totals: entry.totals,
       counts: entry.counts,
       missingItems: entry.missingItems,
+      unmappedItems: entry.unmappedItems,
       data: entry.data,
     }
   })

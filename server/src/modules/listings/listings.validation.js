@@ -1,4 +1,5 @@
 // Zod validation schemas for renovation listing requests.
+import mongoose from 'mongoose'
 import { z } from 'zod'
 import { ITEM_CATEGORIES, ITEM_UNITS } from '../../models/Listing.js'
 
@@ -58,4 +59,13 @@ export const createListingSchema = z.object({
     .array(listingItemSchema, { error: 'Items must be a list' })
     .min(1, 'Add at least 1 item')
     .max(20, 'You can add at most 20 items'),
+})
+
+export const confirmDealSchema = z.object({
+  dealId: z
+    .string({ error: 'Deal ID is required' })
+    .trim()
+    .refine((value) => mongoose.isValidObjectId(value), {
+      message: 'Invalid deal ID',
+    }),
 })

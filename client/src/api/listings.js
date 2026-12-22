@@ -21,4 +21,9 @@ export const listingsApi = {
     const res = await http.get(`/listings/${id}`)
     return res.data.data
   },
+
+  async confirm(listingId, dealId) {
+    const res = await http.post(`/listings/${listingId}/confirm`, { dealId })
+    return res.data.data
+  },
 }
